@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留学文书助手 - 开启你的星际留学之旅</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 导航栏 -->
+    <nav class="cosmic-nav">
+        <div class="nav-container">
+            <div class="logo glow-text">🚀 StudyVoyage</div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link">控制中心</a></li>
+                <li><a href="templates.html" class="nav-link">星系模板</a></li>
+                <li><a href="editor.html" class="nav-link">文书舱</a></li>
+                <li><a href="dashboard.html" class="nav-link">任务进度</a></li>
+                <li><a href="profile.html" class="nav-link">太空员档案</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 - 环形轨道控制中心 -->
+    <main class="orbital-command-center" style="margin-top: 80px; min-height: 100vh; position: relative; overflow: hidden;">
+
+        <!-- 中央控制核心 -->
+        <div class="command-core" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100;">
+            <div class="core-reactor" style="width: 200px; height: 200px; background: radial-gradient(circle, var(--accent-cyan), var(--secondary-blue), var(--primary-deep-blue)); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; animation: core-pulse 4s ease-in-out infinite;">
+
+                <!-- 反应堆环 -->
+                <div class="reactor-ring" style="position: absolute; width: 250px; height: 250px; border: 2px solid var(--accent-cyan); border-radius: 50%; animation: ring-rotate 20s linear infinite; opacity: 0.6;"></div>
+                <div class="reactor-ring" style="position: absolute; width: 300px; height: 300px; border: 1px solid var(--accent-purple); border-radius: 50%; animation: ring-rotate 30s linear infinite reverse; opacity: 0.4;"></div>
+                <div class="reactor-ring" style="position: absolute; width: 350px; height: 350px; border: 1px solid var(--accent-gold); border-radius: 50%; animation: ring-rotate 40s linear infinite; opacity: 0.3;"></div>
+
+                <!-- 核心Logo -->
+                <div class="core-logo" style="text-align: center; z-index: 10;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem; animation: logo-float 3s ease-in-out infinite alternate;">🚀</div>
+                    <div style="font-family: var(--font-futuristic); font-size: 1.2rem; color: white; font-weight: 700; text-shadow: 0 0 20px currentColor;">StudyVoyage</div>
+                    <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.3rem;">星际留学指挥中心</div>
+                </div>
+
+                <!-- 能量脉冲效果 -->
+                <div class="energy-pulse" style="position: absolute; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, rgba(0, 212, 255, 0.3), transparent); animation: energy-pulse 2s ease-in-out infinite;"></div>
+            </div>
+
+            <!-- 启动按钮 -->
+            <div style="text-align: center; margin-top: 3rem;">
+                <button class="quantum-btn pulse-element" onclick="initializeSystem()" style="font-size: 1.1rem; padding: 1rem 2rem; background: linear-gradient(45deg, var(--accent-gold), #f59e0b); color: var(--primary-deep-blue);">
+                    ⚡ 激活指挥系统
+                </button>
+            </div>
+        </div>
+
+        <!-- 轨道功能模块 -->
+        <div class="orbital-modules" id="orbitalModules" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100vw; height: 100vh; pointer-events: none; opacity: 0.3; transition: opacity 2s ease;">
+
+            <!-- 第一轨道 - 核心功能 -->
+            <div class="orbit-track" style="position: absolute; width: 600px; height: 600px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: orbit-rotation 60s linear infinite;">
+
+                <!-- AI文书生成舱 -->
+                <div class="orbital-module" style="position: absolute; top: -40px; left: 50%; transform: translateX(-50%); pointer-events: auto;" onclick="navigateToEditor()">
+                    <div class="module-pod" style="width: 80px; height: 80px; background: linear-gradient(45deg, var(--accent-cyan), var(--light-blue)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; box-shadow: 0 0 30px rgba(0, 212, 255, 0.6); animation: module-hover 3s ease-in-out infinite alternate;">
+                        🤖
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--accent-cyan); font-weight: 600; text-shadow: 0 0 10px currentColor;">AI文书生成</div>
+                    <div class="module-description" style="text-align: center; font-size: 0.7rem; opacity: 0.8; margin-top: 0.3rem; max-width: 100px;">智能创作引擎</div>
+                </div>
+
+                <!-- 模板星系 -->
+                <div class="orbital-module" style="position: absolute; right: -40px; top: 50%; transform: translateY(-50%); pointer-events: auto;" onclick="navigateToTemplates()">
+                    <div class="module-pod" style="width: 80px; height: 80px; background: linear-gradient(45deg, var(--accent-purple), #a855f7); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; box-shadow: 0 0 30px rgba(139, 92, 246, 0.6); animation: module-hover 3s ease-in-out infinite alternate; animation-delay: 1s;">
+                        🌟
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--accent-purple); font-weight: 600; text-shadow: 0 0 10px currentColor;">模板星系</div>
+                    <div class="module-description" style="text-align: center; font-size: 0.7rem; opacity: 0.8; margin-top: 0.3rem; max-width: 100px;">多维度模板库</div>
+                </div>
+
+                <!-- 进度追踪 -->
+                <div class="orbital-module" style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); pointer-events: auto;" onclick="navigateToDashboard()">
+                    <div class="module-pod" style="width: 80px; height: 80px; background: linear-gradient(45deg, var(--accent-gold), #f59e0b); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; box-shadow: 0 0 30px rgba(251, 191, 36, 0.6); animation: module-hover 3s ease-in-out infinite alternate; animation-delay: 2s;">
+                        📊
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--accent-gold); font-weight: 600; text-shadow: 0 0 10px currentColor;">进度追踪</div>
+                    <div class="module-description" style="text-align: center; font-size: 0.7rem; opacity: 0.8; margin-top: 0.3rem; max-width: 100px;">任务指挥中心</div>
+                </div>
+
+                <!-- 用户档案 -->
+                <div class="orbital-module" style="position: absolute; left: -40px; top: 50%; transform: translateY(-50%); pointer-events: auto;" onclick="window.location.href='profile.html'">
+                    <div class="module-pod" style="width: 80px; height: 80px; background: linear-gradient(45deg, var(--light-blue), #3b82f6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; box-shadow: 0 0 30px rgba(96, 165, 250, 0.6); animation: module-hover 3s ease-in-out infinite alternate; animation-delay: 3s;">
+                        👨‍🚀
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--light-blue); font-weight: 600; text-shadow: 0 0 10px currentColor;">太空员档案</div>
+                    <div class="module-description" style="text-align: center; font-size: 0.7rem; opacity: 0.8; margin-top: 0.3rem; max-width: 100px;">个人控制中心</div>
+                </div>
+            </div>
+
+            <!-- 第二轨道 - 辅助功能 -->
+            <div class="orbit-track" style="position: absolute; width: 800px; height: 800px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: orbit-rotation 90s linear infinite reverse; opacity: 0.8;">
+
+                <!-- 院校匹配 -->
+                <div class="orbital-module" style="position: absolute; top: -30px; left: 50%; transform: translateX(-50%) rotate(0deg); pointer-events: auto;" onclick="analyzeProfil()">
+                    <div class="module-pod" style="width: 60px; height: 60px; background: linear-gradient(45deg, #10b981, #059669); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); animation: module-hover 4s ease-in-out infinite alternate;">
+                        🎯
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 0.8rem; font-size: 0.8rem; color: #10b981; font-weight: 600;">院校匹配</div>
+                </div>
+
+                <!-- 语言润色 -->
+                <div class="orbital-module" style="position: absolute; right: -30px; top: 50%; transform: translateY(-50%) rotate(90deg); pointer-events: auto;" onclick="startPolishing()">
+                    <div class="module-pod" style="width: 60px; height: 60px; background: linear-gradient(45deg, #f43f5e, #e11d48); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 0 20px rgba(244, 63, 94, 0.5); animation: module-hover 4s ease-in-out infinite alternate; animation-delay: 1.5s;">
+                        ✨
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 0.8rem; font-size: 0.8rem; color: #f43f5e; font-weight: 600;">语言润色</div>
+                </div>
+
+                <!-- AI防护 -->
+                <div class="orbital-module" style="position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%) rotate(180deg); pointer-events: auto;" onclick="activateShield()">
+                    <div class="module-pod" style="width: 60px; height: 60px; background: linear-gradient(45deg, #8b5cf6, #7c3aed); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 0 20px rgba(139, 92, 246, 0.5); animation: module-hover 4s ease-in-out infinite alternate; animation-delay: 3s;">
+                        🛡️
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 0.8rem; font-size: 0.8rem; color: #8b5cf6; font-weight: 600;">AI防护</div>
+                </div>
+
+                <!-- 数据分析 -->
+                <div class="orbital-module" style="position: absolute; left: -30px; top: 50%; transform: translateY(-50%) rotate(270deg); pointer-events: auto;" onclick="viewAnalytics()">
+                    <div class="module-pod" style="width: 60px; height: 60px; background: linear-gradient(45deg, #f59e0b, #d97706); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 0 20px rgba(245, 158, 11, 0.5); animation: module-hover 4s ease-in-out infinite alternate; animation-delay: 4.5s;">
+                        📈
+                    </div>
+                    <div class="module-label" style="text-align: center; margin-top: 0.8rem; font-size: 0.8rem; color: #f59e0b; font-weight: 600;">数据分析</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状态信息面板 -->
+        <div class="status-panels" style="position: fixed; top: 120px; left: 20px; right: 20px; display: flex; justify-content: space-between; z-index: 50; pointer-events: none;">
+
+            <!-- 左侧状态 -->
+            <div class="status-panel" style="background: rgba(10, 22, 40, 0.8); border: 1px solid var(--accent-cyan); border-radius: 10px; padding: 1rem; backdrop-filter: blur(10px); max-width: 250px;">
+                <h4 style="color: var(--accent-cyan); margin-bottom: 0.8rem; font-family: var(--font-futuristic); font-size: 0.9rem;">🌌 系统状态</h4>
+                <div style="font-size: 0.8rem; line-height: 1.6;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                        <span>AI引擎状态:</span>
+                        <span style="color: #10b981;">● 在线</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                        <span>模板数据库:</span>
+                        <span style="color: #10b981;">● 已同步</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>用户等级:</span>
+                        <span style="color: var(--accent-gold);">Level 5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧统计 -->
+            <div class="stats-panel" style="background: rgba(10, 22, 40, 0.8); border: 1px solid var(--accent-purple); border-radius: 10px; padding: 1rem; backdrop-filter: blur(10px); max-width: 250px;">
+                <h4 style="color: var(--accent-purple); margin-bottom: 0.8rem; font-family: var(--font-futuristic); font-size: 0.9rem;">📊 实时数据</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.8rem;">
+                    <div style="text-align: center;">
+                        <div style="color: var(--accent-cyan); font-weight: 700; font-size: 1.2rem;">10K+</div>
+                        <div style="opacity: 0.8;">成功案例</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="color: var(--accent-gold); font-weight: 700; font-size: 1.2rem;">95%</div>
+                        <div style="opacity: 0.8;">录取率</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部快捷操作栏 -->
+        <div class="quick-actions-bar" style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(10, 22, 40, 0.9); border: 1px solid var(--accent-cyan); border-radius: 50px; padding: 0.8rem 2rem; backdrop-filter: blur(15px); z-index: 100; display: flex; gap: 2rem; align-items: center;">
+            <button class="action-icon" onclick="startFreeTrail()" style="width: 50px; height: 50px; background: linear-gradient(45deg, var(--accent-cyan), var(--light-blue)); border: none; border-radius: 50%; color: var(--primary-deep-blue); font-size: 1.2rem; cursor: pointer; transition: all 0.3s ease;" title="开始免费试用">
+                🆓
+            </button>
+            <div style="width: 1px; height: 30px; background: rgba(255, 255, 255, 0.2);"></div>
+            <button class="action-icon" onclick="viewDemo()" style="width: 50px; height: 50px; background: linear-gradient(45deg, var(--accent-purple), #a855f7); border: none; border-radius: 50%; color: white; font-size: 1.2rem; cursor: pointer; transition: all 0.3s ease;" title="观看演示">
+                📺
+            </button>
+            <div style="width: 1px; height: 30px; background: rgba(255, 255, 255, 0.2);"></div>
+            <button class="action-icon" onclick="showHelp()" style="width: 50px; height: 50px; background: linear-gradient(45deg, var(--accent-gold), #f59e0b); border: none; border-radius: 50%; color: var(--primary-deep-blue); font-size: 1.2rem; cursor: pointer; transition: all 0.3s ease;" title="帮助中心">
+                ❓
+            </button>
+        </div>
+
+        <!-- 粒子效果层 -->
+        <div class="particle-field" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;">
+            <div class="particle" style="position: absolute; width: 3px; height: 3px; background: var(--accent-cyan); border-radius: 50%; top: 20%; left: 10%; animation: particle-drift 15s linear infinite;"></div>
+            <div class="particle" style="position: absolute; width: 2px; height: 2px; background: var(--accent-purple); border-radius: 50%; top: 60%; left: 80%; animation: particle-drift 20s linear infinite reverse; animation-delay: -5s;"></div>
+            <div class="particle" style="position: absolute; width: 4px; height: 4px; background: var(--accent-gold); border-radius: 50%; top: 80%; left: 30%; animation: particle-drift 12s linear infinite; animation-delay: -8s;"></div>
+            <div class="particle" style="position: absolute; width: 2px; height: 2px; background: var(--light-blue); border-radius: 50%; top: 30%; left: 70%; animation: particle-drift 18s linear infinite reverse; animation-delay: -3s;"></div>
+        </div>
+
+    </main>
+
+        <!-- 页脚 -->
+        <footer class="cosmic-footer" style="background: rgba(10, 22, 40, 0.9); padding: 3rem 2rem 1rem; border-top: 1px solid var(--accent-cyan);">
+            <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+                <div class="footer-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                    <div>
+                        <h4 style="color: var(--accent-cyan); margin-bottom: 1rem; font-family: var(--font-futuristic);">产品功能</h4>
+                        <ul style="list-style: none; line-height: 2;">
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">AI文书生成</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">模板库</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">院校匹配</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">进度管理</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--accent-purple); margin-bottom: 1rem; font-family: var(--font-futuristic);">支持服务</h4>
+                        <ul style="list-style: none; line-height: 2;">
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">使用指南</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">常见问题</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">联系客服</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">用户反馈</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--accent-gold); margin-bottom: 1rem; font-family: var(--font-futuristic);">关于我们</h4>
+                        <ul style="list-style: none; line-height: 2;">
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">公司介绍</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">隐私政策</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">服务条款</a></li>
+                            <li><a href="#" style="color: rgba(255,255,255,0.7); text-decoration: none;">加入我们</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem; color: rgba(255,255,255,0.5);">
+                    <p>&copy; 2024 StudyVoyage 留学文书助手. All rights reserved. 🌌</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

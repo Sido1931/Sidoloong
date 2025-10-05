@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太空员档案中心 - StudyVoyage</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 120px);
+        }
+
+        .avatar-panel {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(10, 22, 40, 0.9));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(15px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .holographic-avatar {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            animation: avatar-glow 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        .holographic-avatar::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple), var(--accent-gold));
+            border-radius: 50%;
+            z-index: -1;
+            animation: border-rotate 4s linear infinite;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .username {
+            font-family: var(--font-futuristic);
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .user-title {
+            color: var(--accent-purple);
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-chip {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .stat-number {
+            font-family: var(--font-futuristic);
+            font-size: 1.8rem;
+            color: var(--accent-cyan);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .achievement-badges {
+            margin-bottom: 2rem;
+        }
+
+        .badge-row {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .achievement-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .achievement-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .badge-gold {
+            background: linear-gradient(45deg, var(--accent-gold), #f59e0b);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+        }
+
+        .badge-silver {
+            background: linear-gradient(45deg, #e5e7eb, #9ca3af);
+            box-shadow: 0 0 10px rgba(156, 163, 175, 0.3);
+        }
+
+        .badge-bronze {
+            background: linear-gradient(45deg, #d97706, #92400e);
+            box-shadow: 0 0 10px rgba(217, 119, 6, 0.3);
+        }
+
+        .main-settings {
+            background: linear-gradient(135deg, rgba(10, 22, 40, 0.8), rgba(30, 58, 138, 0.1));
+            border: 2px solid var(--accent-purple);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(15px);
+            position: relative;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .settings-title {
+            font-family: var(--font-futuristic);
+            font-size: 2rem;
+            color: var(--accent-cyan);
+            margin: 0;
+        }
+
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 12px;
+            color: var(--accent-gold);
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .settings-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            background: rgba(30, 58, 138, 0.3);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 25px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-futuristic);
+        }
+
+        .tab-button.active {
+            background: var(--accent-cyan);
+            color: var(--primary-deep-blue);
+            border-color: var(--accent-cyan);
+        }
+
+        .tab-button:not(.active):hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+        }
+
+        .settings-content {
+            min-height: 500px;
+        }
+
+        .setting-section {
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: rgba(30, 58, 138, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .setting-section h3 {
+            font-family: var(--font-futuristic);
+            color: var(--accent-purple);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: white;
+        }
+
+        .setting-description {
+            font-size: 12px;
+            opacity: 0.7;
+            line-height: 1.4;
+        }
+
+        .setting-control {
+            margin-left: 1rem;
+        }
+
+        .quantum-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: rgba(55, 65, 81, 0.5);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .quantum-switch.active {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--light-blue));
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .switch-handle {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .quantum-switch.active .switch-handle {
+            left: 33px;
+            background: var(--primary-deep-blue);
+        }
+
+        .quantum-select {
+            background: rgba(30, 58, 138, 0.3);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .quantum-select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+        }
+
+        .security-scanner {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(30, 58, 138, 0.2));
+            border: 1px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .scanner-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            animation: scanner-spin 3s linear infinite;
+        }
+
+        .scanner-info h4 {
+            color: var(--accent-purple);
+            margin-bottom: 0.3rem;
+        }
+
+        .scanner-info p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .security-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 0.8rem;
+            background: rgba(10, 22, 40, 0.5);
+            border-radius: 8px;
+        }
+
+        .metric-value {
+            font-family: var(--font-futuristic);
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .data-visualization {
+            background: rgba(10, 22, 40, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(0, 212, 255, 0.1), transparent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .chart-placeholder {
+            color: var(--accent-cyan);
+            font-family: var(--font-futuristic);
+            text-align: center;
+        }
+
+        .floating-save-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, var(--accent-gold), #f59e0b);
+            color: var(--primary-deep-blue);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.4);
+            z-index: 10000;
+            animation: saveIndicator 3s ease-in-out;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        @keyframes avatar-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(0, 212, 255, 0.8); }
+        }
+
+        @keyframes border-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes scanner-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes saveIndicator {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        .ai-assistant-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(30, 58, 138, 0.2));
+            border: 1px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .preference-slider {
+            width: 100%;
+            height: 6px;
+            background: rgba(55, 65, 81, 0.5);
+            border-radius: 3px;
+            outline: none;
+            margin: 0.5rem 0;
+        }
+
+        .preference-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 导航栏 -->
+    <nav class="cosmic-nav">
+        <div class="nav-container">
+            <div class="logo glow-text">🚀 StudyVoyage</div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link">控制中心</a></li>
+                <li><a href="templates.html" class="nav-link">星系模板</a></li>
+                <li><a href="editor.html" class="nav-link">文书舱</a></li>
+                <li><a href="dashboard.html" class="nav-link">任务进度</a></li>
+                <li><a href="profile.html" class="nav-link" style="color: var(--accent-cyan);">太空员档案</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="profile-container" style="margin-top: 80px;">
+
+        <!-- 左侧头像面板 -->
+        <div class="avatar-panel">
+            <!-- 全息头像 -->
+            <div class="holographic-avatar" onclick="changeAvatar()">
+                🚀
+            </div>
+
+            <!-- 用户信息 -->
+            <div class="user-info">
+                <h2 class="username glow-text" id="username">太空探索者</h2>
+                <div class="user-title">留学申请专家 • Level 5</div>
+                <div style="font-size: 12px; opacity: 0.6; margin-top: 0.5rem;">
+                    加入时间: 2024年6月
+                </div>
+            </div>
+
+            <!-- 统计数据 -->
+            <div class="stats-grid">
+                <div class="stat-chip">
+                    <span class="stat-number">8</span>
+                    <div class="stat-label">申请院校</div>
+                </div>
+                <div class="stat-chip">
+                    <span class="stat-number">23</span>
+                    <div class="stat-label">完成文书</div>
+                </div>
+                <div class="stat-chip">
+                    <span class="stat-number">95%</span>
+                    <div class="stat-label">整体进度</div>
+                </div>
+                <div class="stat-chip">
+                    <span class="stat-number">4.8</span>
+                    <div class="stat-label">质量评分</div>
+                </div>
+            </div>
+
+            <!-- 成就徽章 -->
+            <div class="achievement-badges">
+                <h4 style="text-align: center; color: var(--accent-gold); margin-bottom: 1rem; font-family: var(--font-futuristic); font-size: 14px;">
+                    🏆 成就徽章
+                </h4>
+                <div class="badge-row">
+                    <div class="achievement-badge badge-gold" title="首次完成文书" onclick="showBadgeDetail('first-essay')">📝</div>
+                    <div class="achievement-badge badge-gold" title="申请5所院校" onclick="showBadgeDetail('five-schools')">🎓</div>
+                    <div class="achievement-badge badge-silver" title="文书质量优秀" onclick="showBadgeDetail('quality')">⭐</div>
+                </div>
+                <div class="badge-row">
+                    <div class="achievement-badge badge-bronze" title="坚持使用30天" onclick="showBadgeDetail('persistent')">📅</div>
+                    <div class="achievement-badge badge-silver" title="AI协作专家" onclick="showBadgeDetail('ai-expert')">🤖</div>
+                    <div class="achievement-badge badge-gold" title="时间管理大师" onclick="showBadgeDetail('time-master')">⏰</div>
+                </div>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 2rem;">
+                <button class="quantum-btn" onclick="exportProfile()" style="font-size: 12px; padding: 8px 12px;">
+                    📊 导出档案
+                </button>
+                <button class="quantum-btn" onclick="shareProfile()" style="font-size: 12px; padding: 8px 12px;">
+                    🔗 分享成就
+                </button>
+            </div>
+        </div>
+
+        <!-- 主设置面板 -->
+        <div class="main-settings">
+            <!-- 设置标题 -->
+            <div class="settings-header">
+                <h1 class="settings-title glow-text">🛠️ 控制面板</h1>
+                <div class="sync-indicator">
+                    <div class="sync-dot"></div>
+                    <span>实时同步</span>
+                </div>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="settings-tabs">
+                <button class="tab-button active" onclick="switchTab('general', this)">🔧 通用设置</button>
+                <button class="tab-button" onclick="switchTab('ai', this)">🤖 AI助手</button>
+                <button class="tab-button" onclick="switchTab('security', this)">🛡️ 安全隐私</button>
+                <button class="tab-button" onclick="switchTab('data', this)">📊 数据分析</button>
+            </div>
+
+            <!-- 设置内容 -->
+            <div class="settings-content">
+
+                <!-- 通用设置标签页 -->
+                <div id="general-tab" class="tab-content">
+
+                    <div class="setting-section">
+                        <h3>🌍 地区与语言</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">目标留学国家</div>
+                                <div class="setting-description">设置主要申请的留学目的地，将影响模板推荐和院校信息显示</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select" onchange="updateCountry(this.value)">
+                                    <option value="usa">🇺🇸 美国</option>
+                                    <option value="uk">🇬🇧 英国</option>
+                                    <option value="canada">🇨🇦 加拿大</option>
+                                    <option value="australia">🇦🇺 澳大利亚</option>
+                                    <option value="multiple">🌍 多个国家</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">界面语言</div>
+                                <div class="setting-description">选择界面显示语言</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select">
+                                    <option value="zh">🇨🇳 中文</option>
+                                    <option value="en">🇺🇸 English</option>
+                                    <option value="auto">🌐 自动检测</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">时区设置</div>
+                                <div class="setting-description">用于准确显示截止日期和提醒</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select">
+                                    <option value="Asia/Shanghai">中国标准时间 (UTC+8)</option>
+                                    <option value="America/New_York">美东时间 (UTC-5)</option>
+                                    <option value="Europe/London">英国时间 (UTC+0)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>🎨 界面定制</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">太空主题风格</div>
+                                <div class="setting-description">切换不同的视觉主题风格</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select">
+                                    <option value="deep-space">🌌 深空蓝 (当前)</option>
+                                    <option value="nebula">🌠 星云紫</option>
+                                    <option value="solar">☀️ 太阳金</option>
+                                    <option value="aurora">🌈 极光绿</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">动画效果</div>
+                                <div class="setting-description">启用页面切换和交互动画</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">星空背景密度</div>
+                                <div class="setting-description">调整背景星星的数量和亮度</div>
+                            </div>
+                            <div class="setting-control">
+                                <input type="range" class="preference-slider" min="0" max="100" value="60" onchange="updateStarDensity(this.value)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>📬 通知设置</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">截止日期提醒</div>
+                                <div class="setting-description">在申请截止日期前自动提醒</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">AI建议通知</div>
+                                <div class="setting-description">收到新的AI写作建议时通知</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">进度更新通知</div>
+                                <div class="setting-description">申请状态变更时接收通知</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- AI助手标签页 -->
+                <div id="ai-tab" class="tab-content" style="display: none;">
+
+                    <div class="ai-assistant-card">
+                        <div class="ai-avatar">🤖</div>
+                        <h4 style="text-align: center; color: var(--accent-purple); margin-bottom: 0.5rem;">AI助手：ARIA</h4>
+                        <p style="text-align: center; font-size: 12px; opacity: 0.8; margin-bottom: 1rem;">
+                            你的专属留学申请AI助手，已为你服务 47 天
+                        </p>
+                        <div style="text-align: center;">
+                            <button class="quantum-btn" onclick="chatWithAI()" style="font-size: 12px; padding: 8px 16px;">
+                                💬 开始对话
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>🧠 AI行为设置</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">写作风格偏好</div>
+                                <div class="setting-description">AI生成内容的默认写作风格</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select">
+                                    <option value="academic">🎓 学术严谨</option>
+                                    <option value="creative">🎨 创意叙事</option>
+                                    <option value="professional">💼 专业导向</option>
+                                    <option value="personal">😊 个人化</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">AI主动性级别</div>
+                                <div class="setting-description">控制AI主动提供建议的频率</div>
+                            </div>
+                            <div class="setting-control">
+                                <input type="range" class="preference-slider" min="0" max="100" value="70" onchange="updateAIProactivity(this.value)">
+                                <div style="font-size: 10px; text-align: center; margin-top: 0.3rem;">
+                                    <span>被动</span>
+                                    <span style="float: right;">主动</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">实时语法检查</div>
+                                <div class="setting-description">在编辑时实时检查语法和拼写错误</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">智能模板推荐</div>
+                                <div class="setting-description">根据申请背景自动推荐合适的文书模板</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>📈 学习与优化</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">个性化学习</div>
+                                <div class="setting-description">允许AI学习你的写作习惯以提供更好的建议</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">使用数据分析</div>
+                                <div class="setting-description">分析使用模式以改善AI性能（匿名）</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 安全隐私标签页 -->
+                <div id="security-tab" class="tab-content" style="display: none;">
+
+                    <div class="security-scanner">
+                        <div class="scanner-header">
+                            <div class="scanner-icon">🛡️</div>
+                            <div class="scanner-info">
+                                <h4>安全防护扫描</h4>
+                                <p>最后扫描: 2分钟前 • 状态: 安全</p>
+                            </div>
+                        </div>
+                        <div class="security-metrics">
+                            <div class="metric-item">
+                                <span class="metric-value">100%</span>
+                                <div class="metric-label">数据加密</div>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">0</span>
+                                <div class="metric-label">威胁检测</div>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value">A+</span>
+                                <div class="metric-label">安全评级</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>🔐 账户安全</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">双重身份验证</div>
+                                <div class="setting-description">通过手机短信或认证应用增强账户安全</div>
+                            </div>
+                            <div class="setting-control">
+                                <button class="quantum-btn" onclick="setup2FA()" style="font-size: 12px; padding: 6px 12px;">
+                                    ⚙️ 设置
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">登录通知</div>
+                                <div class="setting-description">新设备登录时发送邮件通知</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">会话超时</div>
+                                <div class="setting-description">长时间无操作后自动登出</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select">
+                                    <option value="30">30分钟</option>
+                                    <option value="60" selected>1小时</option>
+                                    <option value="240">4小时</option>
+                                    <option value="0">永不超时</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>🕵️ 隐私保护</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">数据收集最小化</div>
+                                <div class="setting-description">只收集提供服务必需的最少数据</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">文书内容加密</div>
+                                <div class="setting-description">使用端到端加密保护你的文书内容</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch active" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">匿名使用统计</div>
+                                <div class="setting-description">帮助我们改善产品的匿名使用数据</div>
+                            </div>
+                            <div class="setting-control">
+                                <div class="quantum-switch" onclick="toggleSwitch(this)">
+                                    <div class="switch-handle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">数据保留期限</div>
+                                <div class="setting-description">账户删除后数据的保留时间</div>
+                            </div>
+                            <div class="setting-control">
+                                <select class="quantum-select">
+                                    <option value="7">7天</option>
+                                    <option value="30" selected>30天</option>
+                                    <option value="90">90天</option>
+                                    <option value="0">立即删除</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>📋 数据管理</h3>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                            <button class="quantum-btn" onclick="downloadData()" style="font-size: 12px; padding: 8px 12px;">
+                                📥 下载数据
+                            </button>
+                            <button class="quantum-btn" onclick="deleteAccount()" style="font-size: 12px; padding: 8px 12px; background: linear-gradient(45deg, #f43f5e, #dc2626);">
+                                🗑️ 删除账户
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 数据分析标签页 -->
+                <div id="data-tab" class="tab-content" style="display: none;">
+
+                    <div class="data-visualization">
+                        <h4 style="color: var(--accent-cyan); margin-bottom: 1rem;">📈 使用趋势分析</h4>
+                        <div class="chart-container">
+                            <div class="chart-placeholder">
+                                <div style="font-size: 3rem; margin-bottom: 0.5rem;">📊</div>
+                                <div>过去30天的活跃度趋势</div>
+                                <div style="font-size: 12px; opacity: 0.7; margin-top: 0.5rem;">平均每日使用 2.3 小时</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>📊 统计数据</h3>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0;">
+                            <div class="stat-chip">
+                                <span class="stat-number">127</span>
+                                <div class="stat-label">总使用时长 (小时)</div>
+                            </div>
+                            <div class="stat-chip">
+                                <span class="stat-number">1,234</span>
+                                <div class="stat-label">AI建议采纳次数</div>
+                            </div>
+                            <div class="stat-chip">
+                                <span class="stat-number">89%</span>
+                                <div class="stat-label">文书完成率</div>
+                            </div>
+                            <div class="stat-chip">
+                                <span class="stat-number">4.2</span>
+                                <div class="stat-label">平均修改轮数</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>🎯 效率洞察</h3>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">最佳创作时间</div>
+                                <div class="setting-description">根据使用数据分析，你的高效时段是晚上8-10点</div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">偏好模板类型</div>
+                                <div class="setting-description">使用最多的是个人陈述模板 (45%)</div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-label">写作进步趋势</div>
+                                <div class="setting-description">文书质量评分持续上升，已提升 23%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="setting-section">
+                        <h3>📈 性能优化建议</h3>
+
+                        <div style="background: rgba(0, 212, 255, 0.1); border-left: 4px solid var(--accent-cyan); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                            <h5 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">💡 智能建议</h5>
+                            <ul style="list-style: none; padding: 0; font-size: 14px; line-height: 1.6;">
+                                <li>• 建议在晚上8-10点进行重要文书创作</li>
+                                <li>• 可以尝试更多创意性写作模式</li>
+                                <li>• 建议设置更多中期检查点</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script src="profile.js"></script>
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStars();
+            loadUserProfile();
+        });
+
+        function initializeStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 70;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function loadUserProfile() {
+            // 这里可以从本地存储或API加载用户档案数据
+            const savedUsername = localStorage.getItem('studyvoyage_username');
+            if (savedUsername) {
+                document.getElementById('username').textContent = savedUsername;
+            }
+        }
+    </script>
+</body>
+</html>

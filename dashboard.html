@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务进度指挥舱 - StudyVoyage</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .command-center {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            height: calc(100vh - 120px);
+        }
+
+        .left-panel {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(10, 22, 40, 0.9));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(15px);
+            overflow-y: auto;
+        }
+
+        .main-timeline {
+            background: linear-gradient(135deg, rgba(10, 22, 40, 0.8), rgba(30, 58, 138, 0.1));
+            border: 2px solid var(--accent-purple);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow-y: auto;
+            backdrop-filter: blur(15px);
+        }
+
+        .universe-timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .timeline-axis {
+            position: absolute;
+            left: 2rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom,
+                var(--accent-cyan),
+                var(--accent-purple),
+                var(--accent-gold),
+                var(--light-blue),
+                var(--accent-cyan)
+            );
+            animation: timeline-pulse 3s ease-in-out infinite;
+        }
+
+        .timeline-milestone {
+            position: relative;
+            margin-bottom: 3rem;
+            padding-left: 2rem;
+        }
+
+        .milestone-marker {
+            position: absolute;
+            left: -2.5rem;
+            top: 0;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--light-blue));
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+            animation: marker-glow 2s ease-in-out infinite alternate;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .milestone-marker:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+        }
+
+        .milestone-marker.completed {
+            background: linear-gradient(45deg, var(--accent-gold), #f59e0b);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+        }
+
+        .milestone-marker.in-progress {
+            background: linear-gradient(45deg, var(--accent-purple), #a855f7);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .milestone-marker.pending {
+            background: linear-gradient(45deg, var(--space-gray), #6b7280);
+            box-shadow: 0 0 10px rgba(107, 114, 128, 0.3);
+            opacity: 0.6;
+        }
+
+        .milestone-card {
+            background: rgba(30, 58, 138, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .milestone-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .milestone-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+        }
+
+        .milestone-card:hover::before {
+            left: 100%;
+        }
+
+        .milestone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .milestone-title {
+            font-family: var(--font-futuristic);
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .milestone-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+        }
+
+        .status-in-progress {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+        }
+
+        .status-pending {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9ca3af;
+            border: 1px solid #6b7280;
+        }
+
+        .milestone-progress {
+            margin: 1rem 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 12px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(55, 65, 81, 0.5);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            position: relative;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            transition: width 0.3s ease;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progress-shine 2s linear infinite;
+        }
+
+        .milestone-tasks {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            width: 16px;
+            height: 16px;
+            margin-right: 0.8rem;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-checkbox.checked {
+            background: var(--accent-cyan);
+            color: var(--primary-deep-blue);
+        }
+
+        .task-checkbox.checked::after {
+            content: '✓';
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .task-text {
+            flex: 1;
+            opacity: 0.9;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .deadline-alert {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid #f43f5e;
+            border-radius: 8px;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            font-size: 12px;
+            color: #f43f5e;
+        }
+
+        .overview-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-family: var(--font-futuristic);
+            font-size: 2rem;
+            color: var(--accent-cyan);
+            display: block;
+            margin-bottom: 0.5rem;
+            animation: counter-animation 2s ease;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .quick-actions {
+            margin-bottom: 2rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .action-btn {
+            padding: 0.8rem;
+            background: linear-gradient(45deg, var(--secondary-blue), var(--dark-blue));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 10px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .calendar-widget {
+            background: rgba(10, 22, 40, 0.8);
+            border: 1px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: var(--font-futuristic);
+            color: var(--accent-gold);
+            font-size: 14px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .calendar-day.today {
+            background: var(--accent-cyan);
+            color: var(--primary-deep-blue);
+            font-weight: bold;
+        }
+
+        .calendar-day.deadline {
+            background: rgba(244, 63, 94, 0.3);
+            color: #f43f5e;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        .floating-add-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+            animation: float 3s ease-in-out infinite;
+            z-index: 1000;
+        }
+
+        .floating-add-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(139, 92, 246, 0.6);
+        }
+
+        @keyframes timeline-pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes marker-glow {
+            0% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.4); }
+            100% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.8); }
+        }
+
+        @keyframes progress-shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes counter-animation {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+
+        .university-card {
+            background: rgba(30, 58, 138, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .university-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .university-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .university-name {
+            font-weight: 600;
+            color: var(--accent-cyan);
+            font-size: 14px;
+        }
+
+        .application-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-submitted {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .status-draft {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+        }
+
+        .status-review {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+        }
+
+        .university-progress {
+            margin-top: 0.5rem;
+        }
+
+        .progress-mini {
+            height: 4px;
+            background: rgba(55, 65, 81, 0.5);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 导航栏 -->
+    <nav class="cosmic-nav">
+        <div class="nav-container">
+            <div class="logo glow-text">🚀 StudyVoyage</div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link">控制中心</a></li>
+                <li><a href="templates.html" class="nav-link">星系模板</a></li>
+                <li><a href="editor.html" class="nav-link">文书舱</a></li>
+                <li><a href="dashboard.html" class="nav-link" style="color: var(--accent-cyan);">任务进度</a></li>
+                <li><a href="profile.html" class="nav-link">太空员档案</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="dashboard-container" style="margin-top: 80px;">
+
+        <!-- 页面标题 -->
+        <div class="text-center mb-4">
+            <h1 class="glow-text" style="font-family: var(--font-futuristic); font-size: 2.5rem; margin-bottom: 0.5rem;">
+                🌌 任务进度指挥舱
+            </h1>
+            <p style="opacity: 0.8; font-size: 1.1rem;">
+                追踪你的留学申请进度，掌控每一个关键时刻
+            </p>
+        </div>
+
+        <!-- 指挥中心 -->
+        <div class="command-center">
+
+            <!-- 左侧面板 -->
+            <div class="left-panel">
+
+                <!-- 总览统计 -->
+                <div class="overview-stats">
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalApplications">8</span>
+                        <div class="stat-label">总申请数</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="completedTasks">23</span>
+                        <div class="stat-label">已完成任务</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="pendingDeadlines">5</span>
+                        <div class="stat-label">待处理截止日期</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="overallProgress">72</span>
+                        <div class="stat-label">总体进度 %</div>
+                    </div>
+                </div>
+
+                <!-- 快速操作 -->
+                <div class="quick-actions">
+                    <h4 style="font-family: var(--font-futuristic); color: var(--accent-purple); margin-bottom: 1rem; font-size: 14px;">
+                        ⚡ 快速操作
+                    </h4>
+                    <div class="action-grid">
+                        <button class="action-btn" onclick="createNewApplication()">
+                            <span>🚀</span> 新申请
+                        </button>
+                        <button class="action-btn" onclick="openEditor()">
+                            <span>✍️</span> 写文书
+                        </button>
+                        <button class="action-btn" onclick="checkDeadlines()">
+                            <span>⏰</span> 查看截止日期
+                        </button>
+                        <button class="action-btn" onclick="exportProgress()">
+                            <span>📊</span> 导出报告
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 日历小工具 -->
+                <div class="calendar-widget">
+                    <div class="calendar-header">
+                        📅 2024年 12月
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- 日历内容由JavaScript生成 -->
+                    </div>
+                </div>
+
+                <!-- 申请院校列表 -->
+                <div>
+                    <h4 style="font-family: var(--font-futuristic); color: var(--accent-gold); margin-bottom: 1rem; font-size: 14px;">
+                        🏫 申请院校
+                    </h4>
+
+                    <div class="university-card" onclick="showUniversityDetail('mit')">
+                        <div class="university-header">
+                            <div class="university-name">MIT</div>
+                            <div class="application-status status-review">审核中</div>
+                        </div>
+                        <div style="font-size: 12px; opacity: 0.7; margin-bottom: 0.5rem;">计算机科学硕士</div>
+                        <div class="university-progress">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+                                <span>进度</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="progress-mini">
+                                <div class="progress-mini-fill" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="university-card" onclick="showUniversityDetail('stanford')">
+                        <div class="university-header">
+                            <div class="university-name">Stanford University</div>
+                            <div class="application-status status-submitted">已提交</div>
+                        </div>
+                        <div style="font-size: 12px; opacity: 0.7; margin-bottom: 0.5rem;">计算机科学硕士</div>
+                        <div class="university-progress">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+                                <span>进度</span>
+                                <span>100%</span>
+                            </div>
+                            <div class="progress-mini">
+                                <div class="progress-mini-fill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="university-card" onclick="showUniversityDetail('cmu')">
+                        <div class="university-header">
+                            <div class="university-name">CMU</div>
+                            <div class="application-status status-draft">草稿中</div>
+                        </div>
+                        <div style="font-size: 12px; opacity: 0.7; margin-bottom: 0.5rem;">计算机科学硕士</div>
+                        <div class="university-progress">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+                                <span>进度</span>
+                                <span>45%</span>
+                            </div>
+                            <div class="progress-mini">
+                                <div class="progress-mini-fill" style="width: 45%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 主时间轴 -->
+            <div class="main-timeline">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 class="glow-text" style="font-family: var(--font-futuristic); color: var(--accent-cyan);">
+                        🚀 申请进度时间轴
+                    </h2>
+                    <p style="opacity: 0.8;">追踪每个关键节点，确保不错过任何重要截止日期</p>
+                </div>
+
+                <div class="universe-timeline">
+                    <div class="timeline-axis"></div>
+
+                    <!-- 里程碑 1: 申请准备 -->
+                    <div class="timeline-milestone">
+                        <div class="milestone-marker completed" onclick="toggleMilestone(1)">📋</div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <h3 class="milestone-title">申请准备阶段</h3>
+                                <div class="milestone-status status-completed">已完成</div>
+                            </div>
+                            <div class="milestone-progress">
+                                <div class="progress-header">
+                                    <span>整体进度</span>
+                                    <span>100%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                            <ul class="milestone-tasks">
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">选择目标院校和专业</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">准备语言考试成绩</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">整理学术背景材料</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">联系推荐人</span>
+                                </li>
+                            </ul>
+                            <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(251, 191, 36, 0.1); border-radius: 6px; font-size: 12px; color: var(--accent-gold);">
+                                ✅ 完成时间: 2024年10月15日
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 里程碑 2: 文书创作 -->
+                    <div class="timeline-milestone">
+                        <div class="milestone-marker in-progress" onclick="toggleMilestone(2)">✍️</div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <h3 class="milestone-title">文书创作阶段</h3>
+                                <div class="milestone-status status-in-progress">进行中</div>
+                            </div>
+                            <div class="milestone-progress">
+                                <div class="progress-header">
+                                    <span>整体进度</span>
+                                    <span>75%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: 75%;"></div>
+                                </div>
+                            </div>
+                            <ul class="milestone-tasks">
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">完成个人陈述初稿</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">撰写推荐信要点</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">完成简历优化</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">完成各校文书定制化</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">文书最终润色和校对</span>
+                                </li>
+                            </ul>
+                            <div class="deadline-alert">
+                                ⚠️ 截止日期提醒: MIT申请截止日期 - 2024年12月15日 (还剩 8 天)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 里程碑 3: 申请提交 -->
+                    <div class="timeline-milestone">
+                        <div class="milestone-marker pending" onclick="toggleMilestone(3)">📤</div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <h3 class="milestone-title">申请提交阶段</h3>
+                                <div class="milestone-status status-pending">待开始</div>
+                            </div>
+                            <div class="milestone-progress">
+                                <div class="progress-header">
+                                    <span>整体进度</span>
+                                    <span>15%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: 15%;"></div>
+                                </div>
+                            </div>
+                            <ul class="milestone-tasks">
+                                <li class="task-item">
+                                    <div class="task-checkbox checked"></div>
+                                    <span class="task-text completed">注册申请平台账号</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">填写在线申请表</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">上传所有申请材料</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">缴纳申请费用</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">提交完整申请</span>
+                                </li>
+                            </ul>
+                            <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(139, 92, 246, 0.1); border-radius: 6px; font-size: 12px; color: var(--accent-purple);">
+                                📅 预计开始时间: 2024年12月10日
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 里程碑 4: 跟进与面试 -->
+                    <div class="timeline-milestone">
+                        <div class="milestone-marker pending" onclick="toggleMilestone(4)">🎯</div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <h3 class="milestone-title">跟进与面试阶段</h3>
+                                <div class="milestone-status status-pending">待开始</div>
+                            </div>
+                            <div class="milestone-progress">
+                                <div class="progress-header">
+                                    <span>整体进度</span>
+                                    <span>0%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            <ul class="milestone-tasks">
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">确认材料接收状态</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">准备面试材料</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">参加面试/线上面试</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">发送感谢信</span>
+                                </li>
+                            </ul>
+                            <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(107, 114, 128, 0.1); border-radius: 6px; font-size: 12px; color: #9ca3af;">
+                                📅 预计开始时间: 2025年1月15日
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 里程碑 5: 结果等待与录取 -->
+                    <div class="timeline-milestone">
+                        <div class="milestone-marker pending" onclick="toggleMilestone(5)">🎉</div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <h3 class="milestone-title">结果等待与录取</h3>
+                                <div class="milestone-status status-pending">待开始</div>
+                            </div>
+                            <div class="milestone-progress">
+                                <div class="progress-header">
+                                    <span>整体进度</span>
+                                    <span>0%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            <ul class="milestone-tasks">
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">定期检查申请状态</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">接收录取通知</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">比较录取条件</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">确认入学意向</span>
+                                </li>
+                                <li class="task-item">
+                                    <div class="task-checkbox"></div>
+                                    <span class="task-text">准备签证材料</span>
+                                </li>
+                            </ul>
+                            <div style="margin-top: 1rem; padding: 0.5rem; background: rgba(107, 114, 128, 0.1); border-radius: 6px; font-size: 12px; color: #9ca3af;">
+                                📅 预计开始时间: 2025年3月1日
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 浮动添加按钮 -->
+        <div class="floating-add-btn" onclick="showAddMenu()">
+            ➕
+        </div>
+
+    </main>
+
+    <script src="dashboard.js"></script>
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStars();
+            generateCalendar();
+            animateCounters();
+        });
+
+        function initializeStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 60;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function generateCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            const today = new Date();
+            const currentDate = today.getDate();
+            const daysInMonth = 31;
+            const firstDay = 1;
+
+            // 添加星期标题
+            const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+            weekDays.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.textContent = day;
+                dayElement.style.cssText = `
+                    font-size: 10px;
+                    font-weight: bold;
+                    color: var(--accent-gold);
+                    text-align: center;
+                    padding: 2px;
+                `;
+                calendarGrid.appendChild(dayElement);
+            });
+
+            // 添加日期
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+
+                if (day === currentDate) {
+                    dayElement.classList.add('today');
+                }
+
+                // 添加截止日期标记
+                if (day === 15 || day === 20 || day === 28) {
+                    dayElement.classList.add('deadline');
+                    dayElement.title = `截止日期提醒`;
+                }
+
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number');
+            counters.forEach(counter => {
+                const target = parseInt(counter.textContent);
+                let current = 0;
+                const increment = target / 50;
+
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = Math.floor(current);
+                    }
+                }, 40);
+            });
+        }
+    </script>
+</body>
+</html>

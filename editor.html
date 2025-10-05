@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全息文书编辑舱 - StudyVoyage</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .editor-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 2rem;
+            height: calc(100vh - 120px);
+            padding: 2rem;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(10, 22, 40, 0.8));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 15px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .main-editor {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.05), rgba(10, 22, 40, 0.9));
+            border: 2px solid var(--accent-cyan);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.2);
+        }
+
+        .hologram-editor {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: var(--font-content);
+            font-size: 16px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+
+        .hologram-editor::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .ai-panel {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(10, 22, 40, 0.8));
+            border: 1px solid var(--accent-purple);
+            border-radius: 15px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .writing-mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-btn {
+            padding: 8px 12px;
+            background: rgba(30, 58, 138, 0.3);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--accent-cyan);
+            color: var(--primary-deep-blue);
+            font-weight: 600;
+        }
+
+        .ai-suggestion-card {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--accent-purple);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            animation: glow-pulse 3s ease-in-out infinite;
+        }
+
+        .progress-indicator {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(10, 22, 40, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .word-count {
+            font-family: var(--font-futuristic);
+            color: var(--accent-cyan);
+            font-size: 12px;
+        }
+
+        .toolbar {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, var(--secondary-blue), var(--dark-blue));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .tool-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .floating-ai-avatar {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+            z-index: 1000;
+        }
+
+        .template-card {
+            background: rgba(30, 58, 138, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.2);
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); }
+        }
+
+        .version-history {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .version-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+        }
+
+        .export-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .export-btn {
+            padding: 8px 12px;
+            background: linear-gradient(45deg, var(--accent-gold), #f59e0b);
+            border: none;
+            border-radius: 8px;
+            color: var(--primary-deep-blue);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 导航栏 -->
+    <nav class="cosmic-nav">
+        <div class="nav-container">
+            <div class="logo glow-text">🚀 StudyVoyage</div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="nav-link">控制中心</a></li>
+                <li><a href="templates.html" class="nav-link">星系模板</a></li>
+                <li><a href="editor.html" class="nav-link" style="color: var(--accent-cyan);">文书舱</a></li>
+                <li><a href="dashboard.html" class="nav-link">任务进度</a></li>
+                <li><a href="profile.html" class="nav-link">太空员档案</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主编辑器区域 -->
+    <main class="editor-container" style="margin-top: 80px;">
+
+        <!-- 左侧栏 - 模板和设置 -->
+        <aside class="sidebar">
+            <h3 class="glow-text" style="font-family: var(--font-futuristic); margin-bottom: 1rem; color: var(--accent-cyan);">
+                📚 模板库
+            </h3>
+
+            <div class="template-card" onclick="loadTemplate('personal-statement')">
+                <h4 style="font-size: 14px; margin-bottom: 0.5rem; color: var(--accent-cyan);">个人陈述</h4>
+                <p style="font-size: 12px; opacity: 0.8;">适合硕士申请的个人陈述模板</p>
+            </div>
+
+            <div class="template-card" onclick="loadTemplate('motivation-letter')">
+                <h4 style="font-size: 14px; margin-bottom: 0.5rem; color: var(--accent-purple);">动机信</h4>
+                <p style="font-size: 12px; opacity: 0.8;">欧洲院校申请专用模板</p>
+            </div>
+
+            <div class="template-card" onclick="loadTemplate('sop')">
+                <h4 style="font-size: 14px; margin-bottom: 0.5rem; color: var(--accent-gold);">目的陈述</h4>
+                <p style="font-size: 12px; opacity: 0.8;">博士申请SOP专业模板</p>
+            </div>
+
+            <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+
+            <h3 class="glow-text" style="font-family: var(--font-futuristic); margin-bottom: 1rem; color: var(--accent-purple);">
+                ⚙️ 写作设置
+            </h3>
+
+            <div class="writing-mode-selector">
+                <button class="mode-btn active" onclick="selectMode(this, 'academic')">学术严谨</button>
+                <button class="mode-btn" onclick="selectMode(this, 'creative')">创新叙事</button>
+                <button class="mode-btn" onclick="selectMode(this, 'professional')">专业导向</button>
+                <button class="mode-btn" onclick="selectMode(this, 'personal')">个人风格</button>
+            </div>
+
+            <div style="margin: 1rem 0;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 12px; color: var(--accent-cyan);">目标国家</label>
+                <select class="quantum-input" style="font-size: 12px; padding: 8px;" onchange="updateCountrySettings(this.value)">
+                    <option value="usa">🇺🇸 美国</option>
+                    <option value="uk">🇬🇧 英国</option>
+                    <option value="canada">🇨🇦 加拿大</option>
+                    <option value="australia">🇦🇺 澳大利亚</option>
+                </select>
+            </div>
+
+            <div style="margin: 1rem 0;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 12px; color: var(--accent-purple);">专业方向</label>
+                <select class="quantum-input" style="font-size: 12px; padding: 8px;" onchange="updateMajorSettings(this.value)">
+                    <option value="cs">计算机科学</option>
+                    <option value="business">商科</option>
+                    <option value="engineering">工程学</option>
+                    <option value="liberal-arts">文科</option>
+                    <option value="science">理科</option>
+                </select>
+            </div>
+
+            <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+
+            <h4 style="font-family: var(--font-futuristic); margin-bottom: 0.5rem; color: var(--accent-gold); font-size: 14px;">
+                📜 版本历史
+            </h4>
+            <div class="version-history">
+                <div class="version-item">
+                    <span>版本 3</span>
+                    <span style="opacity: 0.6;">15:30</span>
+                </div>
+                <div class="version-item">
+                    <span>版本 2</span>
+                    <span style="opacity: 0.6;">14:45</span>
+                </div>
+                <div class="version-item">
+                    <span>版本 1</span>
+                    <span style="opacity: 0.6;">14:20</span>
+                </div>
+            </div>
+
+            <div class="export-options">
+                <button class="export-btn" onclick="exportDocument('pdf')">📄 PDF</button>
+                <button class="export-btn" onclick="exportDocument('word')">📝 Word</button>
+                <button class="export-btn" onclick="exportDocument('txt')">📋 文本</button>
+                <button class="export-btn" onclick="exportDocument('email')">📧 邮件</button>
+            </div>
+        </aside>
+
+        <!-- 主编辑区域 -->
+        <div class="main-editor">
+            <!-- 工具栏 -->
+            <div class="toolbar">
+                <button class="tool-btn" title="AI生成" onclick="generateWithAI()">🤖</button>
+                <button class="tool-btn" title="语法检查" onclick="checkGrammar()">📝</button>
+                <button class="tool-btn" title="风格优化" onclick="optimizeStyle()">✨</button>
+                <button class="tool-btn" title="原创度检测" onclick="checkOriginality()">🔍</button>
+                <button class="tool-btn" title="保存" onclick="saveDocument()">💾</button>
+            </div>
+
+            <!-- 进度指示器 -->
+            <div class="progress-indicator">
+                <span class="word-count">字数: <span id="wordCount">0</span>/650</span>
+                <div class="cosmic-progress" style="width: 100px; margin-left: 10px;">
+                    <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- 文本编辑器 -->
+            <textarea
+                class="hologram-editor"
+                id="mainEditor"
+                placeholder="🌌 在这里开始你的留学故事创作...
+
+AI助手提示：
+• 首段建议简要介绍你的学术背景和申请动机
+• 中间段落详细描述相关经历和成就
+• 结尾段落表达对未来学习的期待和规划
+
+输入任何内容，AI将实时为你提供建议和优化方案。"
+                oninput="updateWordCount()"
+                onselect="showContextualHelp()"
+            ></textarea>
+
+            <!-- 全息效果层 -->
+            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; border-radius: 20px; background: linear-gradient(45deg, transparent, rgba(0, 212, 255, 0.02), transparent); opacity: 0.5;"></div>
+        </div>
+
+        <!-- 右侧栏 - AI建议 -->
+        <aside class="ai-panel">
+            <h3 class="glow-text" style="font-family: var(--font-futuristic); margin-bottom: 1rem; color: var(--accent-purple);">
+                🤖 AI智能助手
+            </h3>
+
+            <div class="ai-suggestion-card">
+                <h4 style="font-size: 14px; margin-bottom: 0.5rem; color: var(--accent-cyan);">💡 写作建议</h4>
+                <p style="font-size: 12px; line-height: 1.4;">
+                    建议在开头段落加入具体的学术成就，如GPA或特定课程成绩，增强说服力。
+                </p>
+                <button class="quantum-btn" style="margin-top: 0.5rem; padding: 4px 8px; font-size: 10px;" onclick="applyAISuggestion(1)">
+                    应用建议
+                </button>
+            </div>
+
+            <div class="ai-suggestion-card">
+                <h4 style="font-size: 14px; margin-bottom: 0.5rem; color: var(--accent-purple);">🎯 院校匹配</h4>
+                <p style="font-size: 12px; line-height: 1.4;">
+                    根据你的背景，建议重点突出编程项目经验，这与目标院校的CS项目高度匹配。
+                </p>
+                <button class="quantum-btn" style="margin-top: 0.5rem; padding: 4px 8px; font-size: 10px;" onclick="applyAISuggestion(2)">
+                    优化匹配
+                </button>
+            </div>
+
+            <div class="ai-suggestion-card">
+                <h4 style="font-size: 14px; margin-bottom: 0.5rem; color: var(--accent-gold);">✨ 语言润色</h4>
+                <p style="font-size: 12px; line-height: 1.4;">
+                    检测到中式英语表达"very interested"，建议改为"passionate about"更加地道。
+                </p>
+                <button class="quantum-btn" style="margin-top: 0.5rem; padding: 4px 8px; font-size: 10px;" onclick="applyAISuggestion(3)">
+                    立即润色
+                </button>
+            </div>
+
+            <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+
+            <h4 style="font-family: var(--font-futuristic); margin-bottom: 1rem; color: var(--accent-cyan); font-size: 14px;">
+                📊 文书分析
+            </h4>
+
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 12px;">原创度</span>
+                    <span style="font-size: 12px; color: var(--accent-cyan);">95%</span>
+                </div>
+                <div class="cosmic-progress">
+                    <div class="progress-bar" style="width: 95%;"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 12px;">语法准确率</span>
+                    <span style="font-size: 12px; color: var(--accent-purple);">88%</span>
+                </div>
+                <div class="cosmic-progress">
+                    <div class="progress-bar" style="width: 88%; background: linear-gradient(90deg, var(--accent-purple), var(--light-blue));"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 12px;">院校匹配度</span>
+                    <span style="font-size: 12px; color: var(--accent-gold);">92%</span>
+                </div>
+                <div class="cosmic-progress">
+                    <div class="progress-bar" style="width: 92%; background: linear-gradient(90deg, var(--accent-gold), #f59e0b);"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 12px;">AI检测规避</span>
+                    <span style="font-size: 12px; color: var(--accent-cyan);">97%</span>
+                </div>
+                <div class="cosmic-progress">
+                    <div class="progress-bar" style="width: 97%;"></div>
+                </div>
+            </div>
+
+            <button class="quantum-btn w-full" onclick="generateFullAnalysis()" style="margin-top: 1rem; font-size: 12px;">
+                🔬 完整分析报告
+            </button>
+        </aside>
+    </main>
+
+    <!-- 浮动AI助手 -->
+    <div class="floating-ai-avatar" onclick="toggleAIChat()">
+        🤖
+    </div>
+
+    <!-- AI聊天面板（隐藏） -->
+    <div id="aiChatPanel" class="hidden" style="position: fixed; bottom: 100px; right: 30px; width: 300px; height: 400px; background: linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(10, 22, 40, 0.9)); border: 1px solid var(--accent-cyan); border-radius: 15px; backdrop-filter: blur(15px); z-index: 1000;">
+        <div style="padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <h4 style="font-family: var(--font-futuristic); color: var(--accent-cyan); margin: 0; font-size: 14px;">🤖 AI助手对话</h4>
+        </div>
+        <div id="chatMessages" style="padding: 1rem; height: 280px; overflow-y: auto; font-size: 12px; line-height: 1.4;">
+            <div style="background: rgba(139, 92, 246, 0.1); padding: 0.5rem; border-radius: 8px; margin-bottom: 0.5rem;">
+                <strong style="color: var(--accent-purple);">AI:</strong> 你好！我是你的专属文书助手。有什么需要帮助的吗？
+            </div>
+        </div>
+        <div style="padding: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" class="quantum-input" placeholder="输入你的问题..." style="flex: 1; font-size: 12px; padding: 8px;" id="chatInput" onkeypress="handleChatInput(event)">
+                <button class="quantum-btn" onclick="sendChatMessage()" style="padding: 8px 12px; font-size: 12px;">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="editor.js"></script>
+    <script>
+        // 初始化星空和基础交互
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStars();
+            updateWordCount();
+        });
+
+        function initializeStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 50;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+    </script>
+</body>
+</html>
